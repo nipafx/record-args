@@ -129,15 +129,13 @@ class ArgsParser {
 
 		@Override
 		public State transition(String argString) {
-			return transition(
-					argString,
-					arg -> {
+			return asArgName(argString)
+					.map(argName -> {
 						processMissingValue();
-						return new ExpectingValue(arg);
-					},
-					unknownArgName -> new IgnoringValue(),
-					string -> {
-						setValue(currentArg, string);
+						return transitionToArgumentState(argName, ExpectingValue::new, unknownArgName -> new IgnoringValue());
+					})
+					.orElseGet(() -> {
+						setValue(currentArg, argString);
 						return currentArg.type() == List.class | currentArg.type() == Map.class
 								? new ExpectingNameOrAdditionalValue(currentArg)
 								: new ExpectingName();
@@ -146,7 +144,8 @@ class ArgsParser {
 
 		private void processMissingValue() {
 			Class<?> type = currentArg.type();
-			var isBoolean = type == Boolean.class || type == boolean.class
+			var isBoolean = type == Boolean.class
+					|| type == boolean.class
 					|| currentArg instanceof OptionalArg<?> opt && opt.valueType() == Boolean.class;
 			if (isBoolean)
 				setValue(currentArg, "true");

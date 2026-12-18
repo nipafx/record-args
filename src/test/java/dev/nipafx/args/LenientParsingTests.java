@@ -82,6 +82,15 @@ class LenientParsingTests {
 	}
 
 	@Test
+	void parseTwoRecordsLeniently_booleanFlagWithoutValueBeforeUnknownArgument_parses() throws ArgsParseException {
+		String[] args = { "--stringArg", "string", "--booleanArg", "--unknown", "unknownValue" };
+		var parsed = Args.parseLeniently(args, WithString.class, WithBoolean.class);
+
+		assertThat(parsed.first().stringArg()).isEqualTo("string");
+		assertThat(parsed.second().booleanArg()).isTrue();
+	}
+
+	@Test
 	void parseThreeRecords_unknownArguments_exception() {
 		String[] args = { "--stringArg", "string", "--intArg", "42", "--booleanArg", "true", "--unknown", "unknownValue" };
 		var exception = assertThrows(
